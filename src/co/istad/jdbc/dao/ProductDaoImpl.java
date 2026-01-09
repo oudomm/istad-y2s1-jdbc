@@ -6,6 +6,7 @@ import co.istad.jdbc.model.Product;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class ProductDaoImpl implements ProductDao {
 
@@ -113,6 +114,53 @@ public class ProductDaoImpl implements ProductDao {
     }
 
     @Override
+    public int updateByCode(String code, Product product) throws SQLException {
+
+        String sql = """
+                UPDATE products
+                SET name = ?, price = ?, qty = ?
+                WHERE code = ?
+                """;
+
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, product.getName());
+        pstmt.setBigDecimal(2, product.getPrice());
+        pstmt.setInt(3, product.getQty());
+        pstmt.setString(4, product.getCode());
+
+        return pstmt.executeUpdate();
+    }
+
+    @Override
+    public Optional<Product> findByCode(String code) throws SQLException {
+
+        String sql = """
+                SELECT * 
+                FROM products
+                WHERE code = ?
+                """;
+
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, code);
+
+        ResultSet rs = pstmt.executeQuery();
+        Product product;
+
+        if (rs.next()) {
+            product = new Product();
+            product.setId(rs.getInt("id"));
+            product.setCode(rs.getString("code"));
+            product.setName(rs.getString("name"));
+            product.setPrice(rs.getBigDecimal("price"));
+            product.setQty(rs.getInt("qty"));
+            product.setStatus(rs.getBoolean("status"));
+            return Optional.of(product);
+        }
+
+        return Optional.empty();
+    }
+
+    @Override
     public int delete(Integer id) throws SQLException {
 
         String sql = """
@@ -124,5 +172,39 @@ public class ProductDaoImpl implements ProductDao {
         pstmt.setInt(1, id);
 
         return pstmt.executeUpdate();
+    }
+
+    @Override
+    public int deleteByCode(String code) throws SQLException {
+
+        String sql = """
+                    DELETE FROM products 
+                    WHERE code = ?
+                    """;
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, code);
+
+        return pstmt.executeUpdate();
+    }
+
+    @Override
+    public boolean existsByCode(String code) throws SQLException {
+
+        String sql = """
+                SELECT EXISTS(SELECT *
+                    FROM products
+                    WHERE code = ?);
+                """;
+
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, code);
+
+        ResultSet rs = pstmt.executeQuery();
+
+        if (rs.next()) {
+            return rs.getBoolean("exists");
+        }
+
+        return false;
     }
 }

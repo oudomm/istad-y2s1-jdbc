@@ -25,7 +25,7 @@ public class JdbcApp {
             switch (menu) {
                 case 0 -> System.exit(0);
                 case 1 -> {
-                    System.out.println("------------ LIST ALL PRODUCT ------------");
+                    View.printHeader("View All Product");
                     try {
                         List<Product> productList = productService.findAll();
                         View.printProductList(productList);
@@ -34,7 +34,7 @@ public class JdbcApp {
                     }
                 }
                 case 2 -> {
-                    System.out.println("------------ SEARCH PRODUCT ------------");
+                    View.printHeader("Search Product");
                     try {
                         Product product = productService.findProductById(InputUtil.getInteger("Enter product ID: "));
                         View.printProduct(product);
@@ -43,8 +43,8 @@ public class JdbcApp {
                     }
                 }
                 case 3 -> {
+                    View.printHeader("Create new Product");
                     Product product = new Product();
-                    System.out.println("------------ CREATE PRODUCT ------------");
                     product.setCode(InputUtil.getText("Enter product code: "));
                     product.setName(InputUtil.getText("Enter product name: "));
                     product.setPrice(InputUtil.getMoney("Enter product price: "));
@@ -59,29 +59,37 @@ public class JdbcApp {
                     }
                 }
                 case 4 -> {
-                    System.out.println("------------ UPDATE PRODUCT ------------");
-                    Integer id = InputUtil.getInteger("Enter product ID: ");
+                    View.printHeader("Update Product by Code");
+                    String code = InputUtil.getText("Enter product code: ");
                     String name = InputUtil.getText("Enter product name: ");
                     BigDecimal price = InputUtil.getMoney("Enter product price: ");
                     Integer qty = InputUtil.getInteger("Enter product qty: ");
-                    Boolean status = InputUtil.getBoolean("Enter product status: ");
 
-                    Product productUpdate = new Product(null, null, name, price, qty, status);
+                    Product product = new Product();
+                    product.setName(name);
+                    product.setPrice(price);
+                    product.setQty(qty);
 
                     try {
-                        Product product = productService.update(id, productUpdate);
-                        View.printProduct(product);
+                        productService.updateByCode(code, product);
+                        View.printHeader("Product updated successfully..!");
                     } catch (RuntimeException e) {
                         View.printHeader(e.getMessage());
                     }
                 }
                 case 5 -> {
-                    try {
-                        System.out.println("------------ DELETE PRODUCT ------------");
-                        productService.delete(InputUtil.getInteger("Enter product ID: "));
-                    }  catch (RuntimeException e) {
-                        View.printHeader(e.getMessage());
-                    }
+                    View.printHeader("Delete Product by Code");
+                    String code = InputUtil.getText("Enter product code: ");
+
+                    String confirmation = InputUtil.getText("Are you sure to delete? [y/N]: ");
+                    if (confirmation.equalsIgnoreCase("y"))
+                        try {
+                            productService.deleteByCode(code);
+                        }  catch (RuntimeException e) {
+                            View.printHeader(e.getMessage());
+                        }
+                    else
+                        View.printHeader("Delete operation cancelled...!");
                 }
                 default -> System.out.println("Invalid menu...!");
             }
